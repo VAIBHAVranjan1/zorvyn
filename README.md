@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinTrack — Financial Dashboard
 
-## Getting Started
+A financial activity tracker built with **Next.js 14 (App Router) + TypeScript**.
 
-First, run the development server:
+---
 
+## Setup
 ```bash
+git clone <repo-url>
+cd fintrack
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
 
-## Learn More
+| Layer          | Choice                        |
+| -------------- | ----------------------------- |
+| Framework      | Next.js 14 (App Router)       |
+| Language       | TypeScript                    |
+| Styling        | Tailwind CSS                  |
+| Charts         | Recharts                      |
+| Icons          | Lucide React                  |
+| State          | React Context API             |
+| Persistence    | localStorage (via custom hook)|
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Dashboard Overview
+- Summary cards — Balance, Income, Expenses, Transaction count
+- Area chart — monthly income vs expense trend
+- Donut chart — spending breakdown by category
 
-## Deploy on Vercel
+### Transactions
+- Full list with date, title, category, type, amount
+- Search by title, note, or category
+- Filter by type, category, date range
+- Sort by date, amount, or category
+- Pagination (10 per page)
+- Filtered totals in footer
+- Export to CSV or JSON
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Insights
+- Auto-generated insight cards — top category, savings rate, monthly change
+- Bar chart — monthly income vs expense comparison
+- Category breakdown table with progress bars
+- Month-over-month detail comparison
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Role-based UI
+| Feature         | Viewer | Admin |
+| --------------- | ------ | ----- |
+| View dashboard  | ✅     | ✅    |
+| View insights   | ✅     | ✅    |
+| Export data     | ✅     | ✅    |
+| Add transaction | ❌     | ✅    |
+| Edit transaction| ❌     | ✅    |
+| Delete          | ❌     | ✅    |
+
+Switch roles via the **Viewer / Admin toggle** in the top-right header.
+
+---
+
+## State Management
+
+Three React Contexts handle all app state:
+```
+AuthContext         → role (viewer | admin), toggle function
+TransactionContext  → raw transactions[], CRUD, summary totals
+FilterContext       → filter state, filteredTransactions (derived)
+```
+
+Provider nesting order in `app/layout.tsx`:
+```
+AuthProvider
+  └── TransactionProvider
+        └── FilterProvider   ← needs transactions from parent
+```
+
+Custom hooks expose each context cleanly:
+- `useAuth()` — role access
+- `useTransactions()` — CRUD + summary
+- `useFilters()` — filters + filtered list
+- `useInsights()` — computed charts and insight cards
+
+---
+
+## Project Structure
+```
+src/
+├── app/
+│   ├── layout.tsx                  # Provider wrapping
+│   └── dashboard/
+│       ├── layout.tsx              # Sidebar + Header shell
+│       ├── page.tsx                # Overview
+│       ├── transactions/page.tsx
+│       └── insights/
+│           ├── page.tsx
+│           └── InsightsPageClient.tsx
+├── components/
+│   ├── ui/                         # Card, Badge, Button, EmptyState
+│   ├── dashboard/                  # SummaryCards, Charts
+│   ├── transactions/               # Table, Filters, Modal
+│   ├── insights/                   # InsightCard, Charts
+│   └── layout/                     # Sidebar, Header, RoleSwitcher
+├── context/                        # AuthContext, TransactionContext, FilterContext
+├── hooks/                          # useInsights, useLocalStorage, useTransactions
+├── lib/                            # mockData, constants, formatters
+└── types/index.ts                  # All TypeScript interfaces
+```
+
+---
+
+## Assumptions
+
+- Auth is frontend-only simulation — no backend or JWT
+- Transactions are seeded with mock data on first load
+- localStorage persists transactions across page refreshes
+- All amounts are in Indian Rupees (₹)
+- Monthly comparison uses the current system date
